@@ -1,15 +1,10 @@
-import logo from './logo.svg';
 import './App.css';
 
-//Firebase SDK
-import firebase from 'firebase/app';
-import 'firebase/firestore';
-import 'firebase/auth';
-import { getAnalytics } from "firebase/analytics";
-
-//Firebase hooks
-import {useAuthState} from 'react-firebase-hooks/auth';
-import {useCollectionData} from 'react-firebase-hooks/firestore';
+//Firebase SDK (v9 modular API)
+import { initializeApp } from 'firebase/app';
+import { getFirestore } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
+import { getAnalytics, isSupported } from 'firebase/analytics';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBXd7523HIVZ9hxKx9JgCKcc8jIfjeZntg",
@@ -22,12 +17,15 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = firebase.initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
 
-const auth = firebase.auth();
-const firestore = firebase.firestore();
+export const auth = getAuth(app);
+export const firestore = getFirestore(app);
 
-const analytics = getAnalytics(app);
+// Analytics only works in real browsers (not in tests / unsupported envs)
+isSupported().then((supported) => {
+  if (supported) getAnalytics(app);
+});
 
 function App() {
   return (
