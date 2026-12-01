@@ -69,7 +69,18 @@ button:disabled {
 
 .sign-in {
   margin: auto;
+  padding: 16px;
+  text-align: center;
+}
+
+.sign-in button {
   padding: 12px 24px;
+}
+
+.error {
+  color: #ff8a80;
+  max-width: 420px;
+  overflow-wrap: anywhere;
 }
 
 .messages {

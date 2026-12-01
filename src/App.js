@@ -50,14 +50,21 @@ function App() {
 }
 
 function SignIn() {
+  const [error, setError] = useState(null);
+
   const signInWithGoogle = () => {
-    signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => console.error(e));
+    setError(null);
+    signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => {
+      console.error(e);
+      if (e.code !== 'auth/popup-closed-by-user') setError(e.message);
+    });
   };
 
   return (
-    <button className="sign-in" onClick={signInWithGoogle}>
-      Sign in with Google
-    </button>
+    <div className="sign-in">
+      <button onClick={signInWithGoogle}>Sign in with Google</button>
+      {error && <p className="error" role="alert">Sign-in failed: {error}</p>}
+    </div>
   );
 }
 
