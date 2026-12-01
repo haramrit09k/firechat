@@ -15,12 +15,122 @@
 
 .App-header {
   background-color: #282c34;
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  height: 64px;
+  color: white;
+}
+
+.App-header h1 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+/* Chat */
+body {
+  background-color: #1e2127;
+}
+
+.App {
+  max-width: 720px;
+  margin: 0 auto;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
+  background-color: #1e2127;
+  color: white;
+}
+
+.App-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  background-color: #61dafb;
+  color: #282c34;
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sign-in {
+  margin: auto;
+  padding: 12px 24px;
+}
+
+.messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.message {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 85%;
+  text-align: left;
+}
+
+.message.sent {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.message img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.message p {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 18px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  background-color: #3a3f4b;
+}
+
+.message.sent p {
+  background-color: #61dafb;
+  color: #282c34;
+}
+
+.send-form {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: #282c34;
+}
+
+.send-form input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+  background-color: #3a3f4b;
   color: white;
 }
 

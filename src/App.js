@@ -1,10 +1,15 @@
+import { useEffect, useRef, useState } from 'react';
 import './App.css';
 
 //Firebase SDK (v9 modular API)
 import { initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import { getFirestore, collection, query, orderBy, limitToLast, addDoc, serverTimestamp } from 'firebase/firestore';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { getAnalytics, isSupported } from 'firebase/analytics';
+
+//Firebase hooks
+import { useAuthState } from 'react-firebase-hooks/auth';
+import { useCollectionData } from 'react-firebase-hooks/firestore';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBXd7523HIVZ9hxKx9JgCKcc8jIfjeZntg",
@@ -28,11 +33,82 @@ isSupported().then((supported) => {
 });
 
 function App() {
+  const [user] = useAuthState(auth);
+
   return (
     <div className="App">
       <header className="App-header">
-        
+        <h1>🥭 MangoChat</h1>
+        {user && <button onClick={() => signOut(auth)}>Sign out</button>}
       </header>
+
+      <section className="App-body">
+        {user ? <ChatRoom user={user} /> : <SignIn />}
+      </section>
+    </div>
+  );
+}
+
+function SignIn() {
+  const signInWithGoogle = () => {
+    signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => console.error(e));
+  };
+
+  return (
+    <button className="sign-in" onClick={signInWithGoogle}>
+      Sign in with Google
+    </button>
+  );
+}
+
+function ChatRoom({ user }) {
+  const messagesRef = collection(firestore, 'messages');
+  const messagesQuery = query(messagesRef, orderBy('createdAt'), limitToLast(25));
+  const [messages] = useCollectionData(messagesQuery);
+
+  const [formValue, setFormValue] = useState('');
+  const bottom = useRef(null);
+
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  const sendMessage = async (e) => {
+    e.preventDefault();
+    const text = formValue.trim();
+    if (!text) return;
+
+    setFormValue('');
+    await addDoc(messagesRef, {
+      text,
+      createdAt: serverTimestamp(),
+      uid: user.uid,
+      photoURL: user.photoURL,
+    });
+  };
+
+  return (
+    <>
+      <main className="messages">
+        {messages && messages.map((msg, i) => <ChatMessage key={i} message={msg} isOwn={msg.uid === user.uid} />)}
+        <span ref={bottom} />
+      </main>
+
+      <form className="send-form" onSubmit={sendMessage}>
+        <input value={formValue} onChange={(e) => setFormValue(e.target.value)} placeholder="Say something nice" />
+        <button type="submit" disabled={!formValue.trim()}>Send</button>
+      </form>
+    </>
+  );
+}
+
+function ChatMessage({ message, isOwn }) {
+  const { text, photoURL } = message;
+
+  return (
+    <div className={`message ${isOwn ? 'sent' : 'received'}`}>
+      <img src={photoURL || 'logo192.png'} alt="" referrerPolicy="no-referrer" />
+      <p>{text}</p>
     </div>
   );
 }
