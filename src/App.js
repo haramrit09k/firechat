@@ -91,6 +91,7 @@ function ChatRoom({ user }) {
       createdAt: serverTimestamp(),
       uid: user.uid,
       photoURL: user.photoURL,
+      displayName: user.displayName,
     });
   };
 
@@ -110,12 +111,17 @@ function ChatRoom({ user }) {
 }
 
 function ChatMessage({ message, isOwn }) {
-  const { text, photoURL } = message;
+  const { text, photoURL, displayName, createdAt } = message;
+  // createdAt is empty for a moment while the server stamps a just-sent message
+  const time = createdAt?.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   return (
     <div className={`message ${isOwn ? 'sent' : 'received'}`}>
       <img src={photoURL || 'logo192.png'} alt="" referrerPolicy="no-referrer" />
-      <p>{text}</p>
+      <div>
+        <span className="meta">{isOwn ? 'You' : displayName || 'Anonymous'}{time && ` · ${time}`}</span>
+        <p>{text}</p>
+      </div>
     </div>
   );
 }
