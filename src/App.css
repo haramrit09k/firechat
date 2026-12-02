@@ -127,6 +127,11 @@ button:disabled {
   margin: 0 8px 2px;
 }
 
+.send-error {
+  margin: 0 auto;
+  padding: 0 16px 8px;
+}
+
 .message.sent .meta {
   text-align: right;
 }
