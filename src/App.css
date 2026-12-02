@@ -120,6 +120,17 @@ button:disabled {
   background-color: #3a3f4b;
 }
 
+.meta {
+  display: block;
+  font-size: 0.75rem;
+  color: #9aa0ab;
+  margin: 0 8px 2px;
+}
+
+.message.sent .meta {
+  text-align: right;
+}
+
 .message.sent p {
   background-color: #61dafb;
   color: #282c34;
