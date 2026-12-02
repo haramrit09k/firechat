@@ -32,6 +32,9 @@ isSupported().then((supported) => {
   if (supported) getAnalytics(app);
 });
 
+// Must match the limit in firestore.rules, which is what actually enforces it
+const MAX_MESSAGE_LENGTH = 500;
+
 function App() {
   const [user] = useAuthState(auth);
 
@@ -74,6 +77,7 @@ function ChatRoom({ user }) {
   const [messages] = useCollectionData(messagesQuery);
 
   const [formValue, setFormValue] = useState('');
+  const [sendError, setSendError] = useState(null);
   const bottom = useRef(null);
 
   useEffect(() => {
@@ -86,13 +90,22 @@ function ChatRoom({ user }) {
     if (!text) return;
 
     setFormValue('');
-    await addDoc(messagesRef, {
-      text,
-      createdAt: serverTimestamp(),
-      uid: user.uid,
-      photoURL: user.photoURL,
-      displayName: user.displayName,
-    });
+    setSendError(null);
+    try {
+      await addDoc(messagesRef, {
+        text,
+        createdAt: serverTimestamp(),
+        uid: user.uid,
+        photoURL: user.photoURL,
+        displayName: user.displayName,
+      });
+    } catch (err) {
+      // The server (Firestore security rules) said no: give the text back and say why
+      setFormValue(text);
+      setSendError(err.code === 'permission-denied'
+        ? `the server rejected it (messages must be 1–${MAX_MESSAGE_LENGTH} characters)`
+        : err.message);
+    }
   };
 
   return (
@@ -102,8 +115,10 @@ function ChatRoom({ user }) {
         <span ref={bottom} />
       </main>
 
+      {sendError && <p className="error send-error" role="alert">Couldn't send: {sendError}</p>}
+
       <form className="send-form" onSubmit={sendMessage}>
-        <input value={formValue} onChange={(e) => setFormValue(e.target.value)} placeholder="Say something nice" />
+        <input value={formValue} onChange={(e) => setFormValue(e.target.value)} placeholder="Say something nice" maxLength={MAX_MESSAGE_LENGTH} />
         <button type="submit" disabled={!formValue.trim()}>Send</button>
       </form>
     </>

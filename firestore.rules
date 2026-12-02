@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// Firestore security rules for MangoChat.
+// These run on Google's servers, so they can't be bypassed by editing the app in a browser.
+// To apply: Firebase console → Firestore Database → Rules → paste this file → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /messages/{messageId} {
+      // Only signed-in users can read the chat
+      allow read: if request.auth != null;
+
+      // Signed-in users can post as themselves, with 1–500 characters of text.
+      // Keep 500 in sync with MAX_MESSAGE_LENGTH in src/App.js.
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500;
+
+      // No editing or deleting yet (that's roadmap step #6)
+    }
+  }
+}
